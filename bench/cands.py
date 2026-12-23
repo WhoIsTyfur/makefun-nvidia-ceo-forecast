@@ -1,4 +1,8 @@
-"""Candidate forecasters for the benchmark. Each takes a case dict and returns {"forecasts": [...]}."""
+"""Candidate forecasters for the benchmark. Each takes a case dict and returns {"forecasts": [...]}.
+
+Names: "entry" (main.py defaults) or "entry:key=val;key=val" (main.py with parameters overridden), or any function
+defined here.
+"""
 import importlib.util
 import os
 
@@ -15,5 +19,12 @@ def _load_main():
 ENTRY = _load_main()
 
 
-def entry(case):
-    return ENTRY.forecast_case(case)
+def get(name):
+    if name.startswith("entry"):
+        params = {}
+        if ":" in name:
+            for kv in name.split(":", 1)[1].split(";"):
+                k, v = kv.split("=")
+                params[k] = float(v)
+        return lambda case: ENTRY.forecast_case(case, params)
+    return globals()[name]

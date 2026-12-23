@@ -105,7 +105,7 @@ def verify(hist):
     print("baseline practice mean", round(sum(losses) / len(losses), 6), "(target 0.363589)")
 
 
-def bench_cases(hist, step_min=60, min_markets=10):
+def bench_cases(hist, step_min=60, min_markets=6):
     starts = [m["start_ts"] for m in hist["markets"] if m["start_ts"]]
     first = min(starts) + 6 * 3600  # need some lookback
     first = (first // 3600 + 1) * 3600
@@ -140,7 +140,7 @@ def run(hist, names, step):
     print("cases", len(cases), "from", cases[0][0]["at"], "to", cases[-1][0]["at"])
     results = {}
     for name in names:
-        fn = baseline if name == "baseline" else getattr(cands, name)
+        fn = baseline if name == "baseline" else cands.get(name)
         t0 = time.time()
         ls = []
         for c, a in cases:
@@ -166,4 +166,4 @@ if __name__ == "__main__":
         verify(hist)
     else:
         step = int(sys.argv[4]) if len(sys.argv) > 4 else 60
-        run(hist, sys.argv[3].split(","), step)
+        run(hist, sys.argv[3].split(","), step)  # names separated by ',' ; params inside a name by ';'
